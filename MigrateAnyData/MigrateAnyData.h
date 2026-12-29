@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 #define INITIAL_VERSION 0
@@ -29,6 +30,10 @@ class MigrateData {
 							  void *parent, TOnMigrateDataItem onMigrateDataItem);
 
 	static PTDataMigrate Find(uint32_t version, const TDataMigrateItems *pMigrateData);
+
+	// Check for complete stored records without Run's fallback to defaults.
+	// If provided, pRecordsCount receives the record count or zero on failure.
+	static bool CanMigrate(uint32_t storedVersion, size_t storedSize, const TDataMigrateItems *pMigrateData, size_t *pRecordsCount);
 
   protected:
 	static bool MigrateUp(PTDataMigrate pStored, void *pStoredData, PTDataMigrate pCurrent, void *pCurrentData);

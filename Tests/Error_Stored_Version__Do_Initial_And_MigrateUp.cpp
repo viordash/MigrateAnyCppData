@@ -10,6 +10,24 @@ int main(const int argc, const char *argv[]) {
 	storedSettings.Data0 = 110;
 	storedSettings.Data1 = 111;
 
+	const uint32_t version = TestData::V00000002::DataMigrate.Version;
+	const size_t recordSize = sizeof(storedSettings);
+	size_t count = 0;
+	if (!MigrateData::CanMigrate(version, 3 * recordSize, &DataMigrateItems, &count) || count != 3) {
+		return EXIT_FAILURE;
+	}
+	if (!MigrateData::CanMigrate(version, recordSize, &DataMigrateItems, nullptr)) {
+		return EXIT_FAILURE;
+	}
+	if (MigrateData::CanMigrate(version, recordSize + 1, &DataMigrateItems, &count) || count != 0) {
+		return EXIT_FAILURE;
+	}
+	if (MigrateData::CanMigrate(version, 0, &DataMigrateItems, &count) ||
+		MigrateData::CanMigrate(INITIAL_VERSION, recordSize, &DataMigrateItems, &count) ||
+		MigrateData::CanMigrate(0xFFFFFFFF, recordSize, &DataMigrateItems, &count)) {
+		return EXIT_FAILURE;
+	}
+
 	auto onMigrateDataItem = [](void *parent, void *pItem) -> bool { //
 		auto currentSettings = (TestData::V00000003::Snapshot::TTestSettings_curr *)parent;
 		memcpy(currentSettings, pItem, TestData::V00000003::DataMigrate.GetSizeOfCurrentData());
