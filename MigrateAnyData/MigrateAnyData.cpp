@@ -133,6 +133,27 @@ bool MigrateData::MigrateDown(PTDataMigrate pStored, void *pStoredData, PTDataMi
 	return false;
 }
 
+bool MigrateData::CanMigrate(uint32_t storedVersion, size_t storedSize, const TDataMigrateItems *pMigrateData, size_t *pRecordsCount) {
+	if (pRecordsCount != nullptr) {
+		*pRecordsCount = 0;
+	}
+	if (storedVersion == INITIAL_VERSION || storedSize == 0 || pMigrateData == nullptr || pMigrateData->Items == nullptr) {
+		return false;
+	}
+	const TDataMigrate *pStored = Find(storedVersion, pMigrateData);
+	if (pStored == nullptr || pStored->GetSizeOfCurrentData == nullptr) {
+		return false;
+	}
+	const int recordSize = pStored->GetSizeOfCurrentData();
+	if (recordSize <= 0 || storedSize % recordSize != 0) {
+		return false;
+	}
+	if (pRecordsCount != nullptr) {
+		*pRecordsCount = storedSize / recordSize;
+	}
+	return true;
+}
+
 PTDataMigrate MigrateData::Find(uint32_t version, const TDataMigrateItems *pMigrateData) {
 	for (int i = 0; i < pMigrateData->Count; i++) {
 		PTDataMigrate pDataMigrate = (PTDataMigrate)&pMigrateData->Items[i];
